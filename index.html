@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Soukromá stránka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=Jost:wght@400;500&amp;display=swap">
+<style>
+/* Jeden vystředěný sloupec ve stejném pořadí jako tištěná karta; na telefonu se sloupce skládají pod sebe. */
+:root {
+  --ground: #EEF1F4;
+  --ink: #1F2A44;
+  --ink-2: #414C66;
+  --muted: #4A556E;
+  --accent: #7F5F24;
+  --line: #B4BCCB;
+  --field: #F9FAFC;
+  --photo: #D9DEE6;
+  --error: #8A2C3A;
+  --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.5; text-align: center; }
+[hidden] { display: none !important; }
+p, h1, h2, figure { margin: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.locked { min-height: 100vh; min-height: 100svh; max-width: 560px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; color: var(--ink-2); }
+
+.page { max-width: 928px; margin: 0 auto; padding: 8px 20px 80px; display: flex; flex-direction: column; align-items: center; gap: 48px; }
+
+.top { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.langs { display: flex; justify-content: center; gap: 4px; }
+.langs button { font: 500 14px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); background: none; border: 0; border-bottom: 1.5px solid transparent; padding: 15px 12px 13px; min-height: 44px; cursor: pointer; }
+.langs button:hover { color: var(--ink); }
+.langs button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.eyebrow { font: 500 15px/20px var(--sans); letter-spacing: 0.32em; padding-left: 0.32em; text-transform: uppercase; color: var(--accent); }
+
+.photo { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.oct { clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
+.photo-frame { --c: 42px; width: 100%; aspect-ratio: 856 / 430; display: grid; padding: 1.5px; background: var(--accent); }
+.photo-gap { --c: 41px; display: grid; padding: 8.5px; background: var(--ground); }
+.photo-box { --c: 36px; position: relative; background: var(--photo); }
+.photo-box img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.photo figcaption { font-size: 16px; line-height: 22px; letter-spacing: 0.03em; color: var(--muted); text-wrap: balance; }
+
+.hero { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.names { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(48px, 13vw, 120px); line-height: 1; letter-spacing: -0.01em; text-wrap: balance; }
+.names .joiner { color: var(--accent); }
+.intro { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 3.4vw, 29px); line-height: 1.25; text-wrap: balance; }
+.date { display: flex; align-items: center; justify-content: center; gap: 24px; font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5.4vw, 44px); line-height: 1.18; }
+.date::before, .date::after { content: ""; flex: none; width: 72px; height: 1px; background: var(--line); }
+
+.label { font: 500 15px/20px var(--sans); letter-spacing: 0.24em; padding-left: 0.24em; text-transform: uppercase; color: var(--accent); }
+.events { display: flex; justify-content: center; align-items: stretch; }
+.event { padding: 2px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.event + .event { border-left: 1px solid var(--line); }
+.venue { font-family: var(--serif); font-weight: 600; font-size: 28px; line-height: 34px; }
+.lines { white-space: pre-line; font-size: 18px; line-height: 26px; color: var(--ink-2); }
+
+.rule { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.rule span { width: 96px; height: 1px; background: var(--line); }
+.rule i { width: 8px; height: 8px; transform: rotate(45deg); background: var(--accent); }
+
+.notes { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.note { min-width: 0; padding: 0 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.note + .note { border-left: 1px solid var(--line); }
+.note .label { font-size: 13px; line-height: 18px; letter-spacing: 0.2em; padding-left: 0.2em; }
+.note p { font-size: 18px; line-height: 26px; color: var(--ink-2); text-wrap: balance; }
+
+.closing { max-width: 760px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(22px, 3.3vw, 28px); line-height: 1.3; text-wrap: balance; }
+
+.rsvp { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 20px; }
+.rsvp-title { font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 40px; }
+.rsvp-lead { color: var(--ink-2); text-wrap: balance; }
+.rsvp form { display: flex; flex-direction: column; gap: 20px; text-align: left; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { font: 500 13px/18px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.field input, .field textarea { width: 100%; font: 400 18px/26px var(--sans); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 2px; padding: 12px 14px; resize: vertical; }
+.field input:focus-visible, .field textarea:focus-visible { outline-offset: 1px; border-color: var(--ink); }
+.field [aria-invalid="true"] { border-color: var(--error); }
+.hint { font-size: 15px; line-height: 21px; color: var(--muted); }
+.rsvp button[type="submit"] { align-self: center; min-height: 52px; padding: 16px 32px; font: 500 15px/20px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ground); background: var(--ink); border: 0; border-radius: 2px; cursor: pointer; }
+.rsvp button[type="submit"]:hover { background: #2B3960; }
+.rsvp button[disabled] { opacity: 0.6; cursor: default; }
+.status { min-height: 24px; text-align: center; font-size: 16px; line-height: 24px; color: var(--error); }
+.thanks { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 26px; line-height: 1.3; text-wrap: balance; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+@media (max-width: 900px) {
+  .page { gap: 40px; }
+  .events { flex-direction: column; align-items: center; }
+  .event { width: 100%; max-width: 360px; padding: 24px 0; }
+  .event:first-child { padding-top: 0; }
+  .event:last-child { padding-bottom: 0; }
+  .event + .event { border-left: 0; border-top: 1px solid var(--line); }
+  .notes { grid-template-columns: minmax(0, 1fr); max-width: 480px; row-gap: 28px; }
+  .note { padding: 0; }
+  .note + .note { border-left: 0; }
+}
+@media (max-width: 640px) {
+  .photo-frame { --c: 26px; aspect-ratio: 4 / 3; }
+  .photo-gap { --c: 25px; padding: 6.5px; }
+  .photo-box { --c: 21px; }
+  .date { gap: 14px; }
+  .date::before, .date::after { width: 28px; }
+}
+</style>
+</head>
+<body>
+
+<main id="locked" class="locked" hidden>
+<p lang="cs">Tato stránka je soukromá. Otevřete ji prosím celým odkazem, který jste dostali.</p>
+<p lang="de">Diese Seite ist privat. Bitte öffnet sie über den vollständigen Link, den Ihr erhalten habt.</p>
+<p lang="en">This page is private. Please open it using the full link you received.</p>
+</main>
+
+<main id="page" class="page" hidden>
+
+<header class="top">
+<nav class="langs" aria-label="Jazyk / Sprache / Language">
+<button type="button" data-lang="cs" lang="cs" aria-pressed="false">Česky</button>
+<button type="button" data-lang="de" lang="de" aria-pressed="false">Deutsch</button>
+<button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+</nav>
+<p class="eyebrow" data-t="eyebrow"></p>
+<figure class="photo">
+<div class="photo-frame oct"><div class="photo-gap oct"><div class="photo-box oct"><img id="photo" alt="" hidden></div></div></div>
+<figcaption data-t="caption"></figcaption>
+</figure>
+</header>
+
+<section class="hero">
+<h1 class="names"><span data-t="name1"></span> <span class="joiner" data-t="joiner"></span> <span data-t="name2"></span></h1>
+<p class="intro" data-t="intro1"></p>
+<p class="date"><span data-t="date"></span></p>
+<p class="intro" data-t="intro2"></p>
+</section>
+
+<section class="events">
+<div class="event"><h2 class="label" data-t="ev1Label"></h2><p class="venue" data-t="ev1Venue"></p><p class="lines" data-t="ev1Lines"></p></div>
+<div class="event"><h2 class="label" data-t="ev2Label"></h2><p class="venue" data-t="ev2Venue"></p><p class="lines" data-t="ev2Lines"></p></div>
+<div class="event"><h2 class="label" data-t="ev3Label"></h2><p class="venue" data-t="ev3Venue"></p><p class="lines" data-t="ev3Lines"></p></div>
+</section>
+
+<div class="rule" aria-hidden="true"><span></span><i></i><span></span></div>
+
+<section class="notes">
+<div class="note"><h2 class="label" data-t="n1Label"></h2><p data-t="n1Text"></p></div>
+<div class="note"><h2 class="label" data-t="n2Label"></h2><p data-t="n2Text"></p></div>
+<div class="note"><h2 class="label" data-t="n3Label"></h2><p data-t="n3Text"></p></div>
+</section>
+
+<p class="closing" data-t="closing"></p>
+
+<div class="rule" aria-hidden="true"><span></span><i></i><span></span></div>
+
+<section class="rsvp" aria-labelledby="rsvp-title">
+<h2 id="rsvp-title" class="rsvp-title" data-t="rsvpTitle"></h2>
+<p class="rsvp-lead" data-t="rsvpLead"></p>
+<form id="rsvp-form" novalidate>
+<div class="field">
+<label for="f-names" data-t="namesLabel"></label>
+<textarea id="f-names" name="names" rows="3" autocomplete="off" aria-describedby="h-names" required></textarea>
+<p class="hint" id="h-names" data-t="namesHint"></p>
+</div>
+<div class="field">
+<label for="f-contact" data-t="contactLabel"></label>
+<input id="f-contact" name="contact" type="text" autocomplete="email" aria-describedby="h-contact" required>
+<p class="hint" id="h-contact" data-t="contactHint"></p>
+</div>
+<div class="hp" aria-hidden="true"><label for="f-web">Web</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<button type="submit" id="f-send" data-t="send"></button>
+<p class="status" id="f-status" role="status" aria-live="polite"></p>
+</form>
+<p class="thanks" id="f-thanks" data-t="thanks" tabindex="-1" hidden></p>
+</section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var LANGS = ['cs', 'de', 'en'];
+  var state = { t: null, lang: 'cs', endpoint: '', token: '' };
+  var $ = function (sel) { return document.querySelector(sel); };
+
+  function showLocked() {
+    $('#page').hidden = true;
+    $('#locked').hidden = false;
+  }
+
+  // Odkaz má tvar …/#KLIC nebo …/#KLIC&lang=de. Část za # se na server neposílá.
+  function parseHash() {
+    var out = { key: '', lang: '' };
+    location.hash.replace(/^#/, '').split('&').forEach(function (part) {
+      if (!part) return;
+      var i = part.indexOf('=');
+      if (i === -1) { out.key = part; return; }
+      var name = part.slice(0, i), value = part.slice(i + 1);
+      if (name === 'k') out.key = value;
+      if (name === 'lang') out.lang = value;
+    });
+    return out;
+  }
+
+  function fromBase64Url(text) {
+    var s = text.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function makeKeys(secret) {
+    var base = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    var enc = new TextEncoder();
+    var encRaw = await crypto.subtle.sign('HMAC', base, enc.encode('enc'));
+    var macRaw = await crypto.subtle.sign('HMAC', base, enc.encode('mac'));
+    return {
+      enc: await crypto.subtle.importKey('raw', encRaw, { name: 'AES-CBC' }, false, ['decrypt']),
+      mac: await crypto.subtle.importKey('raw', macRaw, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify'])
+    };
+  }
+
+  // Soubor .enc = IV (16 B) + šifrový text AES-256-CBC + HMAC-SHA256 (32 B) přes vše předchozí.
+  async function openFile(keys, url) {
+    var res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('load');
+    var data = new Uint8Array(await res.arrayBuffer());
+    if (data.length < 64) throw new Error('short');
+    var body = data.subarray(0, data.length - 32);
+    var mac = data.subarray(data.length - 32);
+    var valid = await crypto.subtle.verify('HMAC', keys.mac, mac, body);
+    if (!valid) throw new Error('key');
+    return crypto.subtle.decrypt({ name: 'AES-CBC', iv: body.subarray(0, 16) }, keys.enc, body.subarray(16));
+  }
+
+  function pickLang(fromLink) {
+    try {
+      var saved = localStorage.getItem('lang');
+      if (LANGS.indexOf(saved) !== -1) return saved;
+    } catch (e) { /* úložiště nemusí být dostupné */ }
+    if (LANGS.indexOf(fromLink) !== -1) return fromLink;
+    var prefs = navigator.languages || [navigator.language || ''];
+    for (var i = 0; i < prefs.length; i++) {
+      var code = String(prefs[i]).slice(0, 2).toLowerCase();
+      if (code === 'sk') code = 'cs';
+      if (LANGS.indexOf(code) !== -1) return code;
+    }
+    return 'en';
+  }
+
+  function setLang(lang, remember) {
+    var t = state.t[lang];
+    state.lang = lang;
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    document.querySelectorAll('[data-t]').forEach(function (el) {
+      var value = t[el.getAttribute('data-t')];
+      el.textContent = Array.isArray(value) ? value.join('\n') : (value || '');
+    });
+    $('#photo').alt = t.photoAlt || '';
+    document.querySelectorAll('.langs button').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === lang));
+    });
+    $('#f-status').textContent = '';
+    if (remember) {
+      try { localStorage.setItem('lang', lang); } catch (e) { /* bez uložení */ }
+    }
+  }
+
+  function showThanks() {
+    $('#rsvp-form').hidden = true;
+    $('.rsvp-lead').hidden = true;
+    var thanks = $('#f-thanks');
+    thanks.hidden = false;
+    thanks.focus();
+  }
+
+  async function onSubmit(event) {
+    event.preventDefault();
+    var t = state.t[state.lang];
+    var names = $('#f-names'), contact = $('#f-contact');
+    var status = $('#f-status'), button = $('#f-send');
+    var namesValue = names.value.trim(), contactValue = contact.value.trim();
+    names.setAttribute('aria-invalid', String(!namesValue));
+    contact.setAttribute('aria-invalid', String(!contactValue));
+    if (!namesValue) { status.textContent = t.errNames; names.focus(); return; }
+    if (!contactValue) { status.textContent = t.errContact; contact.focus(); return; }
+    if ($('#f-web').value) { showThanks(); return; }
+    if (!state.endpoint) { status.textContent = t.notReady; return; }
+
+    button.disabled = true;
+    button.textContent = t.sending;
+    status.textContent = '';
+    try {
+      var res = await fetch(state.endpoint, {
+        method: 'POST',
+        body: new URLSearchParams({ token: state.token, names: namesValue, contact: contactValue, lang: state.lang })
+      });
+      var answer = await res.json();
+      if (!answer || answer.ok !== true) throw new Error('rejected');
+      showThanks();
+    } catch (e) {
+      status.textContent = state.t[state.lang].error;
+      button.disabled = false;
+      button.textContent = state.t[state.lang].send;
+    }
+  }
+
+  async function init() {
+    var link = parseHash();
+    if (!link.key || !window.crypto || !crypto.subtle) { showLocked(); return; }
+    try {
+      var keys = await makeKeys(fromBase64Url(link.key));
+      var data = JSON.parse(new TextDecoder().decode(await openFile(keys, 'content.enc')));
+      state.t = data.t;
+      state.endpoint = data.endpoint || '';
+      state.token = data.token || '';
+      setLang(pickLang(link.lang), false);
+      $('#locked').hidden = true;
+      $('#page').hidden = false;
+      openFile(keys, 'photo.enc').then(function (bytes) {
+        var img = $('#photo');
+        img.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+        img.hidden = false;
+      }).catch(function () { /* stránka funguje i bez fotky */ });
+    } catch (e) {
+      showLocked();
+    }
+  }
+
+  document.querySelectorAll('.langs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (state.t) setLang(btn.getAttribute('data-lang'), true);
+    });
+  });
+  $('#rsvp-form').addEventListener('submit', onSubmit);
+  window.addEventListener('hashchange', init);
+  init();
+})();
+</script>
+</body>
+</html>
