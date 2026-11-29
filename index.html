@@ -214,7 +214,10 @@ p, h1, h2, figure { margin: 0; }
 
   var LANGS = ['cs', 'de', 'en'];
   var MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=';
-  var state = { t: null, lang: 'cs', endpoint: '', token: '', maps: {} };
+  // Raise this number whenever the page code changes in a way the encrypted content relies on.
+  // A browser holding an older cached copy of this page then reloads a fresh one by itself.
+  var SHELL = 2;
+  var state = { t: null, lang: 'cs', endpoint: '', token: '', maps: {}, mapLinks: {} };
   var $ = function (sel) { return document.querySelector(sel); };
 
   function showLocked() {
@@ -295,9 +298,11 @@ p, h1, h2, figure { margin: 0; }
     });
     $('#photo').alt = t.photoAlt || '';
     document.querySelectorAll('[data-map]').forEach(function (link) {
-      var place = state.maps[link.getAttribute('data-map')];
-      // A full link is used as it is; anything else is treated as an address to search for.
-      if (place) link.href = /^https?:\/\//.test(place) ? place : MAPS_URL + encodeURIComponent(place);
+      // A direct map link wins; otherwise the address is opened as a Google Maps search.
+      var name = link.getAttribute('data-map');
+      var direct = state.mapLinks[name], place = state.maps[name];
+      if (direct && /^https?:\/\//.test(direct)) link.href = direct;
+      else if (place) link.href = /^https?:\/\//.test(place) ? place : MAPS_URL + encodeURIComponent(place);
       link.title = t.mapLabel || '';
     });
     document.querySelectorAll('.langs button').forEach(function (btn) {
@@ -362,7 +367,12 @@ p, h1, h2, figure { margin: 0; }
     try {
       var keys = await makeKeys(fromBase64Url(link.key));
       var data = JSON.parse(new TextDecoder().decode(await openFile(keys, 'content.enc')));
+      if ((data.shell || 0) > SHELL && location.search.indexOf('v=' + data.shell) === -1) {
+        location.replace(location.pathname + '?v=' + data.shell + location.hash);
+        return;
+      }
       state.t = data.t;
+      state.mapLinks = data.mapLinks || {};
       state.endpoint = data.endpoint || '';
       state.token = data.token || '';
       state.maps = data.maps || {};
