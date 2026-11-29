@@ -88,6 +88,13 @@ p, h1, h2, figure { margin: 0; }
 .field input:focus-visible, .field textarea:focus-visible { outline-offset: 1px; border-color: var(--ink); }
 .field [aria-invalid="true"] { border-color: var(--error); }
 .hint { font-size: 15px; line-height: 21px; color: var(--muted); }
+.choice { min-width: 0; margin: 0; padding: 0; border: 0; }
+.choice legend { padding: 0; margin-bottom: 8px; font: 500 13px/18px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.options { display: flex; flex-wrap: wrap; gap: 12px; }
+.option { flex: 1 1 200px; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; font: 400 18px/26px var(--sans); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 2px; cursor: pointer; }
+.option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.option:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.choice[aria-invalid="true"] .option { border-color: var(--error); }
 .rsvp button[type="submit"] { align-self: center; min-height: 52px; padding: 16px 32px; font: 500 15px/20px var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ground); background: var(--ink); border: 0; border-radius: 2px; cursor: pointer; }
 .rsvp button[type="submit"]:hover { background: #2B3960; }
 .rsvp button[disabled] { opacity: 0.6; cursor: default; }
@@ -167,6 +174,13 @@ p, h1, h2, figure { margin: 0; }
 <h2 id="rsvp-title" class="rsvp-title" data-t="rsvpTitle"></h2>
 <p class="rsvp-lead" data-t="rsvpLead"></p>
 <form id="rsvp-form" novalidate>
+<fieldset class="choice" id="f-attend">
+<legend data-t="attendLabel"></legend>
+<div class="options">
+<label class="option"><input type="radio" name="attending" value="yes"><span data-t="attendYes"></span></label>
+<label class="option"><input type="radio" name="attending" value="no"><span data-t="attendNo"></span></label>
+</div>
+</fieldset>
 <div class="field">
 <label for="f-names" data-t="namesLabel"></label>
 <textarea id="f-names" name="names" rows="3" autocomplete="off" aria-describedby="h-names" required></textarea>
@@ -280,10 +294,13 @@ p, h1, h2, figure { margin: 0; }
     }
   }
 
-  function showThanks() {
+  function showThanks(attending) {
     $('#rsvp-form').hidden = true;
     $('.rsvp-lead').hidden = true;
     var thanks = $('#f-thanks');
+    var key = attending === 'no' ? 'thanksNo' : 'thanks';
+    thanks.setAttribute('data-t', key);
+    thanks.textContent = state.t[state.lang][key];
     thanks.hidden = false;
     thanks.focus();
   }
@@ -293,12 +310,17 @@ p, h1, h2, figure { margin: 0; }
     var t = state.t[state.lang];
     var names = $('#f-names'), contact = $('#f-contact');
     var status = $('#f-status'), button = $('#f-send');
+    var choice = $('#f-attend');
+    var picked = document.querySelector('input[name="attending"]:checked');
+    var attending = picked ? picked.value : '';
     var namesValue = names.value.trim(), contactValue = contact.value.trim();
+    choice.setAttribute('aria-invalid', String(!attending));
     names.setAttribute('aria-invalid', String(!namesValue));
     contact.setAttribute('aria-invalid', String(!contactValue));
+    if (!attending) { status.textContent = t.errAttend; choice.querySelector('input').focus(); return; }
     if (!namesValue) { status.textContent = t.errNames; names.focus(); return; }
     if (!contactValue) { status.textContent = t.errContact; contact.focus(); return; }
-    if ($('#f-web').value) { showThanks(); return; }
+    if ($('#f-web').value) { showThanks(attending); return; }
     if (!state.endpoint) { status.textContent = t.notReady; return; }
 
     button.disabled = true;
@@ -307,11 +329,11 @@ p, h1, h2, figure { margin: 0; }
     try {
       var res = await fetch(state.endpoint, {
         method: 'POST',
-        body: new URLSearchParams({ token: state.token, names: namesValue, contact: contactValue, lang: state.lang })
+        body: new URLSearchParams({ token: state.token, attending: attending, names: namesValue, contact: contactValue, lang: state.lang })
       });
       var answer = await res.json();
       if (!answer || answer.ok !== true) throw new Error('rejected');
-      showThanks();
+      showThanks(attending);
     } catch (e) {
       status.textContent = state.t[state.lang].error;
       button.disabled = false;
