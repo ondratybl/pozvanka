@@ -296,7 +296,8 @@ p, h1, h2, figure { margin: 0; }
     $('#photo').alt = t.photoAlt || '';
     document.querySelectorAll('[data-map]').forEach(function (link) {
       var place = state.maps[link.getAttribute('data-map')];
-      if (place) link.href = MAPS_URL + encodeURIComponent(place);
+      // A full link is used as it is; anything else is treated as an address to search for.
+      if (place) link.href = /^https?:\/\//.test(place) ? place : MAPS_URL + encodeURIComponent(place);
       link.title = t.mapLabel || '';
     });
     document.querySelectorAll('.langs button').forEach(function (btn) {
